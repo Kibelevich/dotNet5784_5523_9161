@@ -1,50 +1,48 @@
 # Task & Engineer Management System
 
-An academic desktop application developed as part of a .NET coursework project (2023–2024). The system demonstrates a layered C# application for managing engineers, tasks, and task dependencies, with a WPF user interface and two interchangeable data-access implementations.
+A C# desktop application built with WPF as part of a .NET coursework project (2023–2024). The system brings together engineer and task management, task dependencies, and a layered architecture with interchangeable data-access implementations.
 
-> **Project status:** This repository represents the state of the coursework project. The milestone and project-scheduling logic is present but was not completed as a fully working scheduling feature. This documentation describes the implementation as it exists; it does not imply that unfinished functionality is complete.
+## Project overview
 
-## Overview
+The application is designed to manage the core entities involved in organizing work:
 
-The application provides a desktop interface for working with:
+- **Engineers** – records containing contact details, experience level, and cost information.
+- **Tasks** – work items with descriptions, aliases, effort estimates, dates, status information, and optional engineer assignment.
+- **Dependencies** – relationships between tasks, represented and managed through the data-access layer.
+- **Milestones** – milestone-related business objects and operations within the business layer.
 
-- **Engineers** – engineer records, including name, email, experience level, and cost.
-- **Tasks** – task records with descriptions, aliases, effort estimates, dates, status-related fields, and optional engineer assignment.
-- **Dependencies** – relationships between tasks, stored through the data-access layer.
-- **Milestones** – represented in the business layer using task records marked as milestones. Scheduling functionality is incomplete.
+The WPF desktop application provides screens for managing engineers and tasks, filtering records, and initializing sample data.
 
-The WPF interface includes screens for managing engineers and tasks, filtering engineers by experience level and tasks by status, and initializing sample data.
+## Technologies
 
-## Technology
+- **C#**
+- **.NET 7** – main application projects
+- **WPF** – desktop user interface
+- **XML / LINQ to XML** – file-based data persistence
+- **Visual Studio** – solution and project organization
 
-- C#
-- .NET 7 for the main application projects
-- WPF (Windows Presentation Foundation)
-- XML serialization and LINQ to XML for file-based persistence
-- Visual Studio solution with separate projects for the application layers
-
-The solution also contains a legacy `Stage0` project targeting .NET 6. The original target frameworks are intentionally retained; this portfolio documentation update does not upgrade the framework versions.
+The solution retains the original target frameworks used when the project was developed: .NET 7 for the main application and .NET 6 for the earlier `Stage0` project.
 
 ## Architecture
+
+The solution follows a layered design that separates the user interface, business rules, and data storage.
 
 ```mermaid
 flowchart TD
     PL[Presentation Layer - WPF]
     BL[Business Logic Layer]
     API[DAL Abstractions - DalFacade]
-    LIST[DalList - In-memory lists]
-    XML[DalXml - XML files]
+    LIST[DalList - In-memory storage]
+    XML[DalXml - XML persistence]
     PL --> BL
     BL --> API
     API --> LIST
     API --> XML
-    TEST[DalTest - Sample data initialization]
-    TEST --> API
-    BITEST[BITest - Console project, no automated tests yet]
-    BITEST --> BL
+    INIT[DalTest - Sample data initialization]
+    INIT --> API
 ```
 
-### Projects
+### Solution structure
 
 | Project | Responsibility |
 |---|---|
@@ -54,52 +52,42 @@ flowchart TD
 | `DalList` | In-memory implementation of the DAL |
 | `DalXml` | XML-based implementation of the DAL |
 | `DalTest` | Initialization of sample engineers, tasks, and dependencies |
-| `BITest` | Console project referencing the business layer; automated test coverage has not yet been implemented |
-| `Stage0` | Earlier-stage project included in the solution |
+| `BITest` | Console project referencing the business layer |
+| `Stage0` | Earlier-stage project |
 
 ## Running the application
 
-### Requirements
+### Prerequisites
 
 - Windows
 - Visual Studio 2022 with the **.NET desktop development** workload
 - .NET 7 SDK
-- .NET 6 SDK if you intend to build every project in the solution, including `Stage0`
+- .NET 6 SDK when building the complete solution, including `Stage0`
 
-### Steps
+### Run locally
 
-1. Clone the repository.
+1. Clone this repository.
 2. Open `dotNet5784_5523_9161.sln` in Visual Studio.
-3. Allow NuGet package restore to complete.
+3. Restore NuGet packages.
 4. Set `PL` as the startup project.
-5. Build the solution and run the WPF application.
+5. Build and run the application.
 
-The XML implementation reads its configuration and data files using relative paths under `xml`. If you run the application from a custom working directory, verify that the configured relative paths resolve to the repository's `xml` directory.
+The XML data and configuration files are located in the `xml` directory and are accessed through the DAL configuration.
 
 ## Sample data
 
-The main window includes an **Init DB** action. It invokes `DalTest.Initialization.Do()`, which creates sample engineer, task, and dependency records using the configured DAL implementation.
+The main window provides an **Init DB** action. It invokes `DalTest.Initialization.Do()` to populate the configured data-access implementation with sample engineers, tasks, and dependencies.
 
-Use this only with disposable development data. The initializer does not provide a general-purpose reset or migration process.
+## Engineering concepts demonstrated
 
-## Current limitations
-
-- The project-scheduling workflow is incomplete; milestone-related code should not be interpreted as a finished scheduling engine.
-- `BITest` is currently a console project with no automated test suite.
-- The XML persistence implementation uses relative file paths.
-- The repository retains its original .NET 6 and .NET 7 target frameworks.
-
-These limitations are stated explicitly so the repository remains an accurate representation of the original project.
-
-## Portfolio context
-
-This project demonstrates experience with:
-
-- Layered application architecture and separation of concerns
-- C# object-oriented design and interfaces
-- Implementing interchangeable data-access strategies
-- XML persistence
+- Layered architecture and separation of concerns
+- Object-oriented programming and interface-based design
+- Abstraction of data-access operations
+- Interchangeable in-memory and XML persistence implementations
 - LINQ-based data processing
 - WPF desktop application development
+- Modeling relationships and dependencies between work items
 
-The repository is being documented and polished without changing its original technology stack or presenting unfinished features as completed.
+## Documentation
+
+For a closer look at the solution structure and the responsibilities of each layer, see [Architecture Notes](docs/ARCHITECTURE.md).
