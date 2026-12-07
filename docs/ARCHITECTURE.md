@@ -1,41 +1,58 @@
-# Architecture Notes
+# Architecture Overview
 
-## Scope
+## Design
 
-This document describes the structure currently present in the repository. It is not a specification for unfinished functionality.
+The application is organized into distinct layers. Each layer has a focused responsibility, allowing the presentation, business logic, and persistence concerns to remain separated.
 
-## Layer boundaries
+## Layers
 
-- **PL (Presentation Layer):** WPF windows and interaction handlers. It references the business layer and the sample-data initializer.
-- **BL (Business Logic):** business objects and operations for engineers, tasks, and milestones.
-- **DalFacade:** shared data objects, DAL interfaces, and the factory/configuration entry point.
-- **DalList:** an in-memory implementation of the DAL interfaces.
-- **DalXml:** an XML-file-backed implementation of the same DAL interfaces.
+### Presentation Layer — PL
 
-The business layer depends on the DAL abstractions and can be configured to use either DAL implementation. This separation makes the storage implementation replaceable without coupling the WPF screens directly to XML or in-memory storage.
+The WPF application provides the desktop interface for working with engineers and tasks. It communicates with the business layer rather than accessing the storage implementations directly.
 
-## Main domain concepts
+### Business Logic Layer — BL
 
-- **Engineer:** a person who may be assigned to tasks and has an experience level.
-- **Task:** a work item with descriptive fields, effort and date information, status-related fields, and an optional engineer assignment.
-- **Dependency:** a relationship indicating that one task depends on another.
-- **Milestone:** represented in the business layer through task-related structures. The overall project-scheduling workflow is incomplete.
+The business layer contains the application-facing operations and business objects for engineers, tasks, and milestone-related functionality. It coordinates domain operations and uses the DAL contracts to retrieve and persist data.
 
-## Data initialization
+### Data Access Abstractions — DalFacade
 
-`DalTest.Initialization.Do()` obtains the configured DAL from the factory and creates sample engineers, tasks, and dependencies. The initializer uses random values and should be treated as development/demo data generation, not as a repeatable production seed or database migration.
+DalFacade defines the shared data objects and interfaces used by the data-access implementations. It also contains the factory and configuration entry points used by the application.
 
-## Known boundaries and limitations
+### Data Access Implementations
 
-- The WPF application targets `net7.0-windows`; the non-UI projects target `net7.0`.
-- The legacy `Stage0` project targets `net6.0`.
-- XML paths are configured using relative paths; execution from a different working directory may require attention.
-- `BITest` is currently a console project and does not yet contain an automated unit-test suite.
-- Milestone/scheduling behavior is not complete and is not described here as a finished feature.
+The solution includes two implementations of the same DAL contracts:
 
-## Suggested next engineering steps
+- **DalList** — stores data in in-memory collections.
+- **DalXml** — persists data using XML files.
 
-1. Add focused automated tests for the existing BL and both DAL implementations.
-2. Verify that the DAL implementations have matching behavior for the same CRUD scenarios.
-3. Address confirmed correctness issues in small, independently reviewable changes.
-4. Revisit path handling and sample-data initialization after confirming the expected runtime working directory.
+The shared interfaces allow the business layer to work with either implementation without depending directly on its storage details.
+
+## Domain model
+
+The main domain concepts are:
+
+- **Engineer:** an engineer profile with contact details and experience information.
+- **Task:** a work item with descriptive information, effort and date fields, status-related information, and an optional engineer assignment.
+- **Dependency:** a relationship between tasks that captures prerequisite work.
+- **Milestone:** a milestone-related business concept represented within the business layer.
+
+## Initialization
+
+The `DalTest` project contains `Initialization.Do()`, which obtains the configured DAL through the factory and creates sample engineers, tasks, and dependencies. This supports initializing the application with demonstration data.
+
+## Project map
+
+| Project | Architectural role |
+|---|---|
+| `PL` | Presentation |
+| `BL` | Business logic |
+| `DalFacade` | Data contracts, domain data objects, and configuration |
+| `DalList` | In-memory persistence |
+| `DalXml` | XML persistence |
+| `DalTest` | Sample data initialization |
+| `BITest` | Business-layer console project |
+| `Stage0` | Earlier project stage |
+
+## Technology baseline
+
+The repository preserves the framework versions used in the original coursework: .NET 7 for the main application projects and .NET 6 for `Stage0`. The WPF presentation project targets Windows.
